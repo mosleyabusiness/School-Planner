@@ -44,7 +44,7 @@ body {
     radial-gradient(circle at 90% 10%, rgba(227, 143, 175, 0.08), transparent 40%);
   color: var(--text);
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: 375;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
