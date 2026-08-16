@@ -258,46 +258,7 @@ function openDayDrawer(iso) {
     list.appendChild(empty);
   } else {
     dayEvents.forEach((ev) => {
-      const li = document.createElement("li");
-      li.className = "day-item";
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = !!ev.done;
-      checkbox.addEventListener("change", () => {
-        ev.done = checkbox.checked;
-        saveState();
-        renderCalendar();
-        titleEl.classList.toggle("is-done", ev.done);
-      });
-
-      const body = document.createElement("div");
-      body.className = "day-item-body";
-
-      const titleEl = document.createElement("div");
-      titleEl.className = "d-title" + (ev.done ? " is-done" : "");
-      titleEl.textContent = ev.label ? `${ev.title} — ${ev.label}` : ev.title;
-
-      const meta = document.createElement("div");
-      meta.className = "d-meta";
-      meta.textContent = `${TYPE_LABELS[ev.type] || ev.type}${ev.course ? " · " + ev.course : ""}`;
-
-      const delBtn = document.createElement("button");
-      delBtn.className = "text-btn";
-      delBtn.textContent = "Remove";
-      delBtn.addEventListener("click", () => {
-        state.events = state.events.filter((e) => e.id !== ev.id);
-        saveState();
-        renderCalendar();
-        openDayDrawer(iso);
-      });
-
-      body.appendChild(titleEl);
-      body.appendChild(meta);
-      body.appendChild(delBtn);
-      li.appendChild(checkbox);
-      li.appendChild(body);
-      list.appendChild(li);
+      list.appendChild(buildDayItemRow(ev, iso));
     });
   }
 
@@ -306,6 +267,156 @@ function openDayDrawer(iso) {
 
 function closeDayDrawer() {
   document.getElementById("day-drawer").hidden = true;
+}
+
+/* Builds one row in the day drawer. Supports an inline, fillable edit
+   mode so an assignment can be corrected without deleting and re-adding it. */
+function buildDayItemRow(ev, iso) {
+  const li = document.createElement("li");
+  li.className = "day-item";
+  renderDayItemDisplay(li, ev, iso);
+  return li;
+}
+
+function renderDayItemDisplay(li, ev, iso) {
+  li.innerHTML = "";
+  li.classList.remove("is-editing");
+
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = !!ev.done;
+  checkbox.setAttribute("aria-label", "Mark done");
+  checkbox.addEventListener("change", () => {
+    ev.done = checkbox.checked;
+    saveState();
+    renderCalendar();
+    titleEl.classList.toggle("is-done", ev.done);
+  });
+
+  const body = document.createElement("div");
+  body.className = "day-item-body";
+
+  const titleEl = document.createElement("div");
+  titleEl.className = "d-title" + (ev.done ? " is-done" : "");
+  titleEl.textContent = ev.label ? `${ev.title} — ${ev.label}` : ev.title;
+
+  const meta = document.createElement("div");
+  meta.className = "d-meta";
+  meta.textContent = `${TYPE_LABELS[ev.type] || ev.type}${ev.course ? " · " + ev.course : ""}`;
+
+  const actions = document.createElement("div");
+  actions.className = "day-item-actions";
+
+  const editBtn = document.createElement("button");
+  editBtn.className = "text-btn";
+  editBtn.textContent = "Edit";
+  editBtn.addEventListener("click", () => renderDayItemEdit(li, ev, iso));
+
+  const delBtn = document.createElement("button");
+  delBtn.className = "text-btn text-btn--danger";
+  delBtn.textContent = "Remove";
+  delBtn.addEventListener("click", () => {
+    state.events = state.events.filter((e) => e.id !== ev.id);
+    saveState();
+    renderCalendar();
+    openDayDrawer(iso);
+  });
+
+  actions.appendChild(editBtn);
+  actions.appendChild(delBtn);
+
+  body.appendChild(titleEl);
+  body.appendChild(meta);
+  body.appendChild(actions);
+  li.appendChild(checkbox);
+  li.appendChild(body);
+}
+
+function renderDayItemEdit(li, ev, iso) {
+  li.innerHTML = "";
+  li.classList.add("is-editing");
+
+  const form = document.createElement("div");
+  form.className = "day-item-edit-form";
+
+  const titleInput = document.createElement("input");
+  titleInput.type = "text";
+  titleInput.value = ev.title;
+  titleInput.placeholder = "Title";
+  titleInput.setAttribute("aria-label", "Title");
+
+  const labelInput = document.createElement("input");
+  labelInput.type = "text";
+  labelInput.value = ev.label || "";
+  labelInput.placeholder = "Step label (optional)";
+  labelInput.setAttribute("aria-label", "Step label");
+
+  const courseInput = document.createElement("input");
+  courseInput.type = "text";
+  courseInput.value = ev.course || "";
+  courseInput.placeholder = "Course (optional)";
+  courseInput.setAttribute("aria-label", "Course");
+
+  const row2 = document.createElement("div");
+  row2.className = "edit-row-split";
+
+  const typeSelect = document.createElement("select");
+  Object.keys(TYPE_LABELS).forEach((key) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = TYPE_LABELS[key];
+    if (key === ev.type) opt.selected = true;
+    typeSelect.appendChild(opt);
+  });
+  typeSelect.setAttribute("aria-label", "Type");
+
+  const dateInput = document.createElement("input");
+  dateInput.type = "date";
+  dateInput.value = ev.date;
+  dateInput.setAttribute("aria-label", "Date");
+
+  row2.appendChild(typeSelect);
+  row2.appendChild(dateInput);
+
+  const actions = document.createElement("div");
+  actions.className = "day-item-actions";
+
+  const saveBtn = document.createElement("button");
+  saveBtn.className = "text-btn text-btn--save";
+  saveBtn.textContent = "Save";
+  saveBtn.addEventListener("click", () => {
+    const newTitle = titleInput.value.trim();
+    const newDate = dateInput.value;
+    if (!newTitle || !newDate) return;
+    ev.title = newTitle;
+    ev.label = labelInput.value.trim();
+    ev.course = courseInput.value.trim();
+    ev.type = typeSelect.value;
+    const dateChanged = ev.date !== newDate;
+    ev.date = newDate;
+    saveState();
+    renderCalendar();
+    if (dateChanged) {
+      openDayDrawer(newDate);
+    } else {
+      renderDayItemDisplay(li, ev, iso);
+    }
+  });
+
+  const cancelBtn = document.createElement("button");
+  cancelBtn.className = "text-btn";
+  cancelBtn.textContent = "Cancel";
+  cancelBtn.addEventListener("click", () => renderDayItemDisplay(li, ev, iso));
+
+  actions.appendChild(saveBtn);
+  actions.appendChild(cancelBtn);
+
+  form.appendChild(titleInput);
+  form.appendChild(labelInput);
+  form.appendChild(courseInput);
+  form.appendChild(row2);
+  form.appendChild(actions);
+  li.appendChild(form);
 }
 
 /* ---------- Upcoming widget ---------- */

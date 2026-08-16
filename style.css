@@ -2,33 +2,33 @@
    Campus Planner — tokens
    =========================================================== */
 :root {
-  /* palette */
-  --bg: #F3F5EF;
-  --paper: #ECEFE4;
-  --surface: #FFFFFF;
-  --text: #2E3530;
-  --text-muted: #6B756D;
-  --line: #DCE2D5;
-  --line-soft: #E7EBDF;
+  /* palette: light brown / pink / black / ivory */
+  --bg: #FBF8F2;
+  --paper: #F3E9DA;
+  --surface: #FFFEFB;
+  --text: #2A2420;
+  --text-muted: #8C7A63;
+  --line: #E6D9C3;
+  --line-soft: #F0E6D4;
 
-  --assignment: #7C9885;
-  --assignment-soft: #E4EBE3;
-  --project: #8B93C2;
-  --project-soft: #E7E8F3;
-  --exam: #C99A4A;
-  --exam-soft: #F3E9D6;
-  --personal: #BD7F87;
-  --personal-soft: #F1E1E2;
+  --assignment: #A9825B;       /* light brown */
+  --assignment-soft: #EFE3D0;
+  --project: #E38FAF;          /* pink */
+  --project-soft: #FBE6EE;
+  --exam: #221F1D;             /* black */
+  --exam-soft: #E5E3E0;
+  --personal: #B7A97E;         /* ivory / deep khaki for contrast */
+  --personal-soft: #F8F4E7;
 
-  --shadow-sm: 0 1px 2px rgba(46, 53, 48, 0.06), 0 1px 1px rgba(46, 53, 48, 0.04);
-  --shadow-md: 0 6px 20px rgba(46, 53, 48, 0.08);
+  --shadow-sm: 0 1px 2px rgba(42, 36, 32, 0.07), 0 1px 1px rgba(42, 36, 32, 0.05);
+  --shadow-md: 0 6px 20px rgba(42, 36, 32, 0.10);
 
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Work Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Mrs Saint Delafield", cursive;
+  --font-body: "Jost", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -40,10 +40,11 @@ body {
   margin: 0;
   background: var(--bg);
   background-image:
-    radial-gradient(circle at 10% 0%, rgba(124, 152, 133, 0.07), transparent 45%),
-    radial-gradient(circle at 90% 10%, rgba(139, 147, 194, 0.06), transparent 40%);
+    radial-gradient(circle at 10% 0%, rgba(169, 130, 91, 0.08), transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(227, 143, 175, 0.08), transparent 40%);
   color: var(--text);
   font-family: var(--font-body);
+  font-weight: 300;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -90,16 +91,17 @@ a { color: inherit; }
 
 .app-header h1 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
 }
 
 .tagline {
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   color: var(--text-muted);
-  font-size: 0.98rem;
+  font-size: 0.92rem;
+  font-weight: 300;
 }
 
 .app-footer {
@@ -121,10 +123,10 @@ a { color: inherit; }
 }
 
 .tab {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 12px 22px 14px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  padding: 10px 22px 12px;
   border: 1px solid var(--line);
   border-bottom: none;
   border-radius: 12px 12px 0 0;
@@ -182,8 +184,8 @@ a { color: inherit; }
 
 .month-label {
   font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 600;
+  font-size: 2.1rem;
+  font-weight: 400;
   margin: 0;
   flex: 1;
   text-align: center;
@@ -329,7 +331,8 @@ a { color: inherit; }
 .side-card h3 {
   font-family: var(--font-display);
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: 1.7rem;
+  font-weight: 400;
 }
 
 .side-hint {
@@ -399,7 +402,7 @@ a { color: inherit; }
   margin-bottom: 14px;
 }
 
-.day-drawer-head h3 { font-family: var(--font-display); margin: 0; }
+.day-drawer-head h3 { font-family: var(--font-display); margin: 0; font-size: 1.7rem; font-weight: 400; }
 
 .day-item-list {
   list-style: none;
@@ -426,14 +429,53 @@ a { color: inherit; }
 .day-item-body .d-title.is-done { text-decoration: line-through; color: var(--text-muted); }
 .day-item-body .d-meta { font-size: 0.76rem; color: var(--text-muted); }
 
+.day-item.is-editing {
+  background: var(--project-soft);
+  border-color: var(--project);
+}
+
+.day-item-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.day-item-edit-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-item-edit-form input,
+.day-item-edit-form select {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.edit-row-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .text-btn {
   border: none;
   background: none;
-  color: var(--personal);
+  color: var(--text-muted);
   cursor: pointer;
   font-size: 0.78rem;
   padding: 2px;
+  font-weight: 500;
 }
+
+.text-btn--danger { color: var(--project); }
+.text-btn--save { color: var(--assignment); font-weight: 600; }
 
 /* ===========================================================
    Forms (Add Item + Templates)
@@ -441,7 +483,8 @@ a { color: inherit; }
 .form-card h2 {
   font-family: var(--font-display);
   margin: 0 0 6px;
-  font-size: 1.5rem;
+  font-size: 2.2rem;
+  font-weight: 400;
 }
 
 .form-hint {
@@ -526,10 +569,10 @@ input:focus, select:focus { background: var(--surface); }
 }
 
 .primary-btn {
-  background: var(--assignment);
-  color: #fff;
+  background: var(--exam);
+  color: var(--bg);
 }
-.primary-btn:hover { background: #6C8875; }
+.primary-btn:hover { background: #3A322B; }
 .primary-btn:active { transform: scale(0.98); }
 
 .secondary-btn {
@@ -553,7 +596,8 @@ input:focus, select:focus { background: var(--surface); }
 .templates-head h2 {
   font-family: var(--font-display);
   margin: 0 0 6px;
-  font-size: 1.5rem;
+  font-size: 2.2rem;
+  font-weight: 400;
 }
 
 .template-grid {
@@ -578,7 +622,8 @@ input:focus, select:focus { background: var(--surface); }
 .template-card h4 {
   margin: 0 0 2px;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.6rem;
+  font-weight: 400;
 }
 
 .template-card .t-type {
@@ -600,6 +645,13 @@ input:focus, select:focus { background: var(--surface); }
 .template-card-actions {
   display: flex;
   gap: 12px;
+}
+
+#template-form-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  margin: 0 0 14px;
 }
 
 .steps-editor { margin-bottom: 18px; }
