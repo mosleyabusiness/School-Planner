@@ -238,7 +238,7 @@ a { color: inherit; }
 }
 
 .day-cell {
-  min-height: 84px;
+  min-height: 74px;
   border: 1.4px solid var(--line-soft);
   border-radius: var(--radius-sm);
   padding: 6px;
@@ -246,8 +246,9 @@ a { color: inherit; }
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   transition: background 0.15s ease, border-color 0.15s ease;
+  overflow: hidden;
 }
 
 .day-cell:hover { background: var(--paper); }
@@ -276,16 +277,19 @@ a { color: inherit; }
 .day-pills {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .pill {
-  font-size: 0.68rem;
-  padding: 2px 6px;
+  font-size: 0.63rem;
+  padding: 2px 4px;
   border-radius: 6px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.2;
 }
 
 .pill--assignment { background: var(--assignment-soft); color: #3E5245; }
@@ -296,7 +300,7 @@ a { color: inherit; }
 .pill.is-done { text-decoration: line-through; opacity: 0.55; }
 
 .pill-more {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
 }
 
@@ -356,6 +360,13 @@ a { color: inherit; }
   padding: 10px 12px;
   border-left: 3.4px solid var(--assignment);
   box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.upcoming-item:hover {
+  background: var(--paper);
+  transform: translateX(4px);
 }
 
 .upcoming-item.type-project { border-left-color: var(--project); }
