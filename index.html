@@ -33,6 +33,9 @@
     <button class="tab tab--templates" role="tab" aria-selected="false" aria-controls="panel-templates" id="tab-templates" data-tab="templates">
       Templates
     </button>
+    <button class="tab tab--bulk" role="tab" aria-selected="false" aria-controls="panel-bulk" id="tab-bulk" data-tab="bulk">
+      Bulk Import
+    </button>
   </nav>
 
   <main class="tab-panels">
@@ -184,6 +187,47 @@
             <button type="submit" class="primary-btn">Save template</button>
           </div>
         </form>
+      </div>
+    </section>
+
+    <!-- BULK IMPORT PANEL -->
+    <section class="panel" id="panel-bulk" role="tabpanel" aria-labelledby="tab-bulk" hidden>
+      <div class="form-card">
+        <h2>Bulk import from syllabus</h2>
+        <p class="form-hint">Paste assignment data extracted from your syllabi. One assignment per line. Format: <code>Assignment Name, Due Date (YYYY-MM-DD), Type, Template Name</code></p>
+
+        <div class="bulk-example">
+          <strong>Example:</strong><br>
+          <code>Research Paper, 2025-09-15, assignment, Essay / Paper</code><br>
+          <code>Midterm Exam, 2025-10-20, exam, Exam</code><br>
+          <code>Group Project, 2025-11-05, project, Group Project</code>
+        </div>
+
+        <div class="field-row">
+          <label for="bulk-csv">Paste assignments here</label>
+          <textarea id="bulk-csv" placeholder="Assignment Name, Due Date, Type, Template&#10;Assignment 2, 2025-09-20, assignment, Problem Set&#10;..."></textarea>
+        </div>
+
+        <div class="field-row field-row--split">
+          <div>
+            <label for="bulk-course">Course code (optional)</label>
+            <input type="text" id="bulk-course" placeholder="e.g., HIST 210">
+          </div>
+        </div>
+
+        <div class="preview-box" id="bulk-preview-box" hidden>
+          <h4>Preview: will add <span id="bulk-preview-count">0</span> assignments</h4>
+          <ul id="bulk-preview-list"></ul>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="secondary-btn" id="bulk-preview-btn">Preview</button>
+          <button type="button" class="primary-btn" id="bulk-import-btn">Import all</button>
+        </div>
+
+        <div id="bulk-status" class="bulk-status" hidden>
+          <p id="bulk-status-msg"></p>
+        </div>
       </div>
     </section>
 

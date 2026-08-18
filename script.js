@@ -707,6 +707,147 @@ function initTemplateForm() {
 }
 
 /* ===========================================================
+   Bulk Import from CSV
+   =========================================================== */
+function parseBulkCSV(text) {
+  const lines = text.trim().split('\n').filter(line => line.trim());
+  const results = [];
+  const errors = [];
+
+  lines.forEach((line, idx) => {
+    const parts = line.split(',').map(p => p.trim());
+    if (parts.length < 3) {
+      errors.push(`Line ${idx + 1}: missing fields (need: name, date, type, [template])`);
+      return;
+    }
+
+    const [title, dueDateStr, typeStr, templateName] = parts;
+    
+    if (!title || !dueDateStr || !typeStr) {
+      errors.push(`Line ${idx + 1}: empty required field`);
+      return;
+    }
+
+    // validate date format
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(dueDateStr)) {
+      errors.push(`Line ${idx + 1}: date must be YYYY-MM-DD format`);
+      return;
+    }
+
+    // validate type
+    const type = typeStr.toLowerCase();
+    if (!TYPE_LABELS[type]) {
+      errors.push(`Line ${idx + 1}: type "${typeStr}" not recognized (use: assignment, project, exam, personal)`);
+      return;
+    }
+
+    // find template if specified
+    let template = null;
+    if (templateName) {
+      template = state.templates.find(t => t.name.toLowerCase() === templateName.toLowerCase());
+      if (!template) {
+        errors.push(`Line ${idx + 1}: template "${templateName}" not found`);
+        return;
+      }
+    }
+
+    results.push({ title, date: dueDateStr, type, template, templateName: templateName || "(no template)" });
+  });
+
+  return { results, errors };
+}
+
+function initBulkImport() {
+  const previewBtn = document.getElementById("bulk-preview-btn");
+  const importBtn = document.getElementById("bulk-import-btn");
+  const csvInput = document.getElementById("bulk-csv");
+  const previewBox = document.getElementById("bulk-preview-box");
+  const previewCount = document.getElementById("bulk-preview-count");
+  const previewList = document.getElementById("bulk-preview-list");
+  const statusDiv = document.getElementById("bulk-status");
+  const statusMsg = document.getElementById("bulk-status-msg");
+
+  previewBtn.addEventListener("click", () => {
+    const text = csvInput.value.trim();
+    if (!text) {
+      previewBox.hidden = true;
+      return;
+    }
+
+    const { results, errors } = parseBulkCSV(text);
+
+    previewList.innerHTML = "";
+    if (errors.length) {
+      const errEl = document.createElement("li");
+      errEl.style.color = "var(--text-muted)";
+      errEl.innerHTML = `<strong>Errors:</strong><ul>${errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
+      previewList.appendChild(errEl);
+    }
+
+    results.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = `${item.title} (${formatFriendly(item.date)}) — ${TYPE_LABELS[item.type]} [${item.templateName}]`;
+      previewList.appendChild(li);
+    });
+
+    previewCount.textContent = results.length;
+    previewBox.hidden = false;
+  });
+
+  importBtn.addEventListener("click", () => {
+    const text = csvInput.value.trim();
+    if (!text) {
+      statusMsg.textContent = "No data to import.";
+      statusDiv.hidden = false;
+      return;
+    }
+
+    const { results, errors } = parseBulkCSV(text);
+
+    if (errors.length && results.length === 0) {
+      statusMsg.textContent = `Errors found. Fix and try again. ${errors[0]}`;
+      statusDiv.hidden = false;
+      statusDiv.style.backgroundColor = "var(--exam-soft)";
+      return;
+    }
+
+    // Add all valid results
+    const bulkCourse = document.getElementById("bulk-course").value.trim();
+    let addedCount = 0;
+
+    results.forEach((item) => {
+      const schedule = computeSchedule(item.title, item.date, item.template);
+      const groupId = "g-" + Date.now() + "-" + Math.random();
+
+      schedule.forEach((s, idx) => {
+        state.events.push({
+          id: `e-${Date.now()}-${idx}-${Math.random()}`,
+          groupId,
+          title: s.title,
+          label: s.label,
+          course: bulkCourse,
+          type: item.type,
+          date: s.date,
+          done: false,
+        });
+        addedCount++;
+      });
+    });
+
+    saveState();
+    renderCalendar();
+    csvInput.value = "";
+    previewBox.hidden = true;
+    document.getElementById("bulk-course").value = "";
+    statusMsg.textContent = `✓ Imported ${results.length} assignment${results.length !== 1 ? 's' : ''} (${addedCount} total steps).`;
+    statusDiv.style.backgroundColor = "var(--assignment-soft)";
+    statusDiv.hidden = false;
+    switchTab("calendar");
+  });
+}
+
+/* ===========================================================
    Init
    =========================================================== */
 function init() {
@@ -714,6 +855,7 @@ function init() {
   initTabs();
   initAddForm();
   initTemplateForm();
+  initBulkImport();
   populateTemplateOptions();
 
   document.getElementById("prev-month").addEventListener("click", () => changeMonth(-1));

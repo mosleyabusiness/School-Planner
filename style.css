@@ -684,8 +684,55 @@ input:focus, select:focus { background: var(--surface); }
 }
 
 /* ===========================================================
-   Responsive
+   Bulk Import
    =========================================================== */
+textarea {
+  width: 100%;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  border: 1.4px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  resize: vertical;
+  min-height: 140px;
+}
+
+textarea:focus { background: var(--surface); }
+
+.bulk-example {
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.bulk-example code {
+  font-family: var(--font-mono);
+  background: var(--surface);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bulk-status {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--assignment-soft);
+  border-left: 3.4px solid var(--assignment);
+}
+
+.bulk-status p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
 @media (max-width: 760px) {
   .app { padding: 24px 14px 48px; }
   .tab-panels { padding: 18px; }
